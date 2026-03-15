@@ -1,10 +1,13 @@
 Contains Revision and Learning for these different technologies -
-FastAPI
-Retrieval Engine
-Milvus
-FAISS
-Langchain
-LlamaIndex
-Hopsworks
-Feast
-MLOPS
+- FastAPI
+- Retrieval Engine (Two-Tower)
+- Hybrid Search (Vector + SQL)
+- Milvus / FAISS
+- Redis (Semantic Caching)
+- LangChain / LlamaIndex
+- Hopsworks / Feast
+- Kafka (Event Streaming)
+- Observability (LangSmith/Arize)
+- Guardrails (NeMo/Llama Guard)
+- MLOps & A/B Testing
+- PostgreSQL

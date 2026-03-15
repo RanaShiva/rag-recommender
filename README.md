@@ -13,16 +13,19 @@ This project is an Enterprise-Grade RAG (Retrieval-Augmented Generation) Recomme
 
 ## 🛠️ Tech Stack & Infrastructure
 
-- **Data Engineering:** [Amazon Product Reviews Dataset](https://registry.opendata.aws/amazon-reviews-ml/), **Hopsworks/Feast** (Feature Store).
-- **Retrieval Engine:** **PyTorch** (Two-Tower Neural Network), **Milvus/FAISS** (Vector Database).
-- **RAG Pipeline:** **LangChain/LlamaIndex**, `bge-reranker` (Cross-Encoder), **Llama-3/Mistral 7B** (Generation via API/Local).
-- **API Framework:** **FastAPI** (Asynchronous, Pydantic validation).
-- **MLOps & DevOps:**
-  - **Experiment Tracking:** **MLflow**.
+- **Data Engineering:** [Amazon Product Reviews Dataset](https://registry.opendata.aws/amazon-reviews-ml/), **Hopsworks/Feast** (Feature Store), **Apache Kafka** (Real-time Event Streaming).
+- **Retrieval Engine:** **PyTorch** (Two-Tower Neural Network), **Milvus/FAISS** (Vector Database), **PostgreSQL** (Relational Metadata & Hybrid Search).
+- **RAG Pipeline:** **LangChain/LlamaIndex**, `bge-reranker` (Cross-Encoder), **Llama-3/Mistral 7B** (Generation).
+- **Inference & Orchestration:**
+  - **Caching:** **Redis** (Semantic Caching for LLM responses).
+  - **Guardrails:** **NeMo Guardrails / Llama Guard** (Output verification).
+  - **API Framework:** **FastAPI** (Asynchronous).
+- **MLOps & Observability:**
+  - **Observability:** **LangSmith / Arize Phoenix** (Tracing & Debugging).
+  - **Experiment Tracking:** **MLflow** (including A/B test routing).
   - **Testing:** **Pytest** (Unit & Integration tests).
-  - **CI/CD:** **GitHub Actions** (Linting, Testing, Container build).
+  - **CI/CD:** **GitHub Actions**.
   - **Containerization:** **Docker** & **Docker Compose**.
-  - **Deployment:** **AWS ECS** or **Google Cloud Run**.
 
 ---
 
@@ -30,33 +33,35 @@ This project is an Enterprise-Grade RAG (Retrieval-Augmented Generation) Recomme
 
 ```text
 ├── .github/workflows/  # CI/CD (linting, testing, docker build)
-├── data/               # Local data samples (ignored in .gitignore)
+├── data/               # Local data samples
 ├── src/
-│   ├── data_ingestion.py   # Ingesting from Amazon dataset to Feature Store
-│   ├── train_two_tower.py  # PyTorch training with MLflow tracking
-│   ├── vector_db_utils.py  # FAISS/Milvus indexing and ANN search
+│   ├── data_ingestion.py   # Ingesting to Feature Store & SQL
+│   ├── kafka_consumer.py   # Real-time user event processing
+│   ├── train_two_tower.py  # training with MLflow tracking
+│   ├── hybrid_search.py    # Merging BM25 (SQL) + Vector (Milvus)
+│   ├── vector_db_utils.py  # Vector indexing
 │   ├── rag_pipeline.py     # Reranking and LLM orchestration
-│   └── app.py              # FastAPI endpoints and streaming logic
+│   ├── guardrails.py       # Input/Output validation
+│   ├── cache_manager.py    # Redis semantic caching
+│   └── app.py              # FastAPI endpoints with A/B routing
 ├── tests/
-│   ├── unit/           # Data preprocessing & model utility tests
-│   └── integration/    # FastAPI endpoint & end-to-end pipeline tests
-├── notebooks/          # Exploratory Data Analysis & prototyping (minimal)
-├── Dockerfile          # Multi-stage production build
-├── docker-compose.yml  # Local services orchestration
-├── requirements.txt    # Production dependencies
-└── README.md           # System documentation
+├── notebooks/          
+├── Dockerfile          
+├── docker-compose.yml  # Local services (Milvus, Redis, Kafka, Postgres)
+├── requirements.txt    
+└── README.md           
 ```
 
 ---
 
 ## MLOps & Systems Design
 
-1. **Latency-First Design:** Implemented streaming responses for the LLM component to ensure low perceived latency for end-users.
-2. **Cold Start Strategy:** Hybrid architecture that falls back to popularity-based heuristics when a user has no historical features in the feature store.
-3. **Rigorous Evaluation:**
-   - **Recommendation:** Evaluated using **NDCG@10** and **Hit Rate**.
-   - **RAG:** Evaluated with **Ragas** for faithfulness, answer relevance, and context precision.
-4. **Production Readiness:** Full containerization, environment-variable configuration, and comprehensive CI/CD pipelines with **Black/Ruff** linting.
+1. **Hybrid Search:** Combines semantic vector similarity with traditional BM25 keyword matching for maximum precision on specific product names/attributes.
+2. **Real-Time Feature Updates:** Uses **Kafka** to stream live user interactions directly into the feature store for immediate personalization.
+3. **Semantic Caching:** Implements **Redis** to cache LLM responses based on query intent, significantly reducing cost and latency for frequent questions.
+4. **Safety & Guardrails:** Integrated guardrail layer ensures the assistant stays on-topic, avoids competitors, and maintains brand safety.
+5. **A/B Testing Framework:** Infrastructure to route traffic between different models or RAG prompts to measure impact on business metrics.
+6. **Observability:** Comprehensive tracing of the entire RAG chain to identify whether failures occur at the retrieval, reranking, or generation stage.
 
 ---
 
